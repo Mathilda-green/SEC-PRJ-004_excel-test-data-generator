@@ -1,0 +1,77 @@
+[META]
+tool_name=ExcelTestDataGenerator
+format_version=1.1
+saved_at=2026-12-06 16:30:00
+
+[SETTINGS]
+record_count=50
+file_name=all_15_types_test
+add_timestamp=なし
+extension=csv
+delimiter_type=カンマ
+custom_delimiter=
+encoding=UTF-8(BOMなし)
+newline=CRLF
+has_header=あり
+output_folder=
+
+[COLUMNS]
+enabled	col_name	data_type	length	format	min_val	max_val	options	ref_value	unique	null_rate	note
+○	ID	連番	5		1		prefix=ID-;step=1			0	1.連番
+○	総金額	Excel数式						={単価}*{数量}		0	15.数式(左列が右列参照テスト)
+○	単価	整数		0000	100	5000				0	2.整数(ゼロ埋め)
+○	数量	整数			1	20				20	2.整数(NULL率20%)
+○	割引率	小数			0	0.5	scale=3			0	3.小数
+○	有効フラグ	真偽値					true=1;false=0			0	4.真偽値
+○	登録日	日付		YYYYMMDD	2026/01/01	2026/12/31				0	5.日付
+○	登録時刻	時刻		HH:MM:SS	09:00:00	18:00:00				0	6.時刻
+○	認証コード	ランダム文字列	8				chars=upper+num		○	0	7.ランダム文字列(固定長・一意)
+○	種別固定	固定値						TEST_V1		0	8.固定値
+○	顧客名	氏名					sep=half			0	9.氏名
+○	住所	住所					street=true			0	10.住所
+○	郵便番号	郵便番号					hyphen=true			0	11.郵便番号
+○	メール	メールアドレス					prefix=qa;domain=example.jp		○	0	12.メールアドレス(一意)
+○	電話番号	電話番号					type=mobile;hyphen=true		○	0	13.電話番号(一意)
+○	出力区分	辞書リスト						出力区分		0	14.カスタム辞書
+○	建物	辞書リスト						建物名		0	14.標準辞書
+○	強制計算金額	Excel数式					null_calc=true	=IF({数量}="",0,{単価}*{数量})		0	15.数式(null_calc=true)
+	無効サンプル行	固定値						SKIP_ME		0	無効行保持確認用
+
+[CUSTOM_TYPES]
+[TYPE:出力区分]
+desc=全15型検証用の出力区分コード
+NORMAL
+URGENT
+HOLD
+[TYPE:建物名]
+desc=辞書リスト型用の架空マンション・ビル名
+メゾンサンプル
+テストハイツ
+コーポダミー
+サンライズタワー
+グリーンヒルズ
+パークサイドレジデンス
+グランドメゾン中央
+ロイヤルパレス駅前
+クレストコート
+ベルビューテラス
+プレイス本町
+コンフォートスクエア
+リバーサイドヴィラ
+アークヒルズ南
+シティプラザ東
+ヴィラージュ桜
+エスポワール館
+フォルテ新都心
+ルミエールコート
+ブライトンハイム
+オアシスガーデン
+スカイフロントビル
+ハーモニーレジデンス
+カームテラス
+ソレイユ北
+プリムローズハイツ
+ノアーズアークビル
+セントラルゲート
+フローラルマンション
+テラス大通

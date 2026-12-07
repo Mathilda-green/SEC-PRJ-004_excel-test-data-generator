@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>テストデータ自動生成ツール v1.1 操作マニュアル</title>
+<style>
+  :root {
+    --navy: #1f4e78;
+    --navy-dark: #163857;
+    --accent: #2f5597;
+    --accent-soft: #eef4fb;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #d8e0ea;
+    --text: #222933;
+    --muted: #5f6c7b;
+    --danger-bg: #fff1f0;
+    --danger-bd: #ffa39e;
+    --danger-tx: #a8071a;
+    --warn-bg: #fffbe6;
+    --warn-bd: #ffe58f;
+    --warn-tx: #874d00;
+    --ok-bg: #f6ffed;
+    --ok-bd: #b7eb8f;
+    --ok-tx: #237804;
+    --gray-cell: #eaeaea;
+    --sidebar-w: 268px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Meiryo UI", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  /* サイドバー */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--navy-dark);
+    color: #fff;
+    padding: 20px 16px;
+    overflow-y: auto;
+    z-index: 100;
+  }
+  .sidebar-brand {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.18);
+  }
+  .sidebar-brand small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: #b7cde4;
+    margin-top: 4px;
+  }
+  .nav-list { list-style: none; margin: 0; padding: 0; }
+  .nav-list li { margin-bottom: 4px; }
+  .nav-list a {
+    display: block;
+    color: #dce7f3;
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .nav-list a:hover {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+  }
+  .nav-sub {
+    list-style: none;
+    padding-left: 14px;
+    margin: 2px 0 8px;
+  }
+  .nav-sub a {
+    font-size: 12px;
+    color: #adc2d9;
+    padding: 4px 10px;
+  }
+
+  /* メイン領域 */
+  .main-wrap {
+    margin-left: var(--sidebar-w);
+    padding: 24px 32px 64px;
+  }
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* トップヘッダ */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--accent) 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 14px rgba(31,78,120,0.16);
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    color: #e3edf8;
+  }
+  .btn-print {
+    background: #fff;
+    color: var(--navy);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .btn-print:hover { background: #eef4fb; }
+
+  /* セクションカード */
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+  h2 {
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--accent);
+    color: var(--navy);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h2 .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  h3 {
+    margin: 18px 0 8px;
+    color: var(--navy-dark);
+    font-size: 15px;
+  }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f0f3f7;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    color: #1d3557;
+  }
+
+  /* アラート */
+  .alert {
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    border: 1px solid;
+    font-size: 13.5px;
+  }
+  .alert-title { font-weight: 700; margin-bottom: 4px; display: block; }
+  .alert-danger { background: var(--danger-bg); border-color: var(--danger-bd); color: var(--danger-tx); }
+  .alert-warn   { background: var(--warn-bg);   border-color: var(--warn-bd);   color: var(--warn-tx); }
+  .alert-ok     { background: var(--ok-bg);     border-color: var(--ok-bd);     color: var(--ok-tx); }
+  .alert-info   { background: var(--accent-soft); border-color: #b7d0ee; color: var(--navy-dark); }
+
+  /* 4シート構成フロー */
+  .sheet-flow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .sheet-box {
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px;
+    background: #fafcff;
+  }
+  .sheet-box.guide { border-top-color: #389e0d; background: #f9fff6; }
+  .sheet-box .tab {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .sheet-box.guide .tab { background: #389e0d; }
+  .sheet-box p { font-size: 12.5px; margin: 4px 0 0; color: var(--muted); }
+
+  /* プロパティ解除モック */
+  .win-mock-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 12px 0;
+  }
+  .win-mock {
+    border: 1px solid #b8c2cc;
+    border-radius: 8px;
+    background: #f9fafb;
+    overflow: hidden;
+  }
+  .win-mock-title {
+    background: #e9edf2;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid #cfd8e3;
+  }
+  .win-mock-body { padding: 12px 14px; font-size: 12.5px; }
+  .excel-red-bar {
+    background: #f8d7da;
+    border-left: 4px solid #c92a2a;
+    color: #842029;
+    padding: 8px 10px;
+    font-size: 12px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .excel-yellow-bar {
+    background: #fff3cd;
+    border: 1px solid #ffe69c;
+    color: #664d03;
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .excel-yellow-btn {
+    background: #fff;
+    border: 1px solid #999;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .prop-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 2px solid #c92a2a;
+    background: #fff5f5;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 700;
+    color: #a8071a;
+    margin-top: 6px;
+  }
+
+  /* ステップカード */
+  .step-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 12px 0;
+  }
+  .step-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: #fcfdff;
+  }
+  .step-badge {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+  .step-item h4 { margin: 0 0 6px; font-size: 14px; color: var(--navy-dark); }
+  .step-item p { margin: 0; font-size: 13px; }
+
+  /* 擬似 main シート画面マップ */
+  .excel-mockup {
+    border: 2px solid #8eaadb;
+    border-radius: 8px;
+    background: #fff;
+    padding: 14px;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  .mock-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+  }
+  .mock-top-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1.1fr 1.25fr;
+    gap: 10px;
+    margin-bottom: 14px;
+    min-width: 760px;
+  }
+  .mock-panel-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .mock-kv {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .mock-kv td {
+    border: 1px solid #bfbfbf;
+    padding: 4px 6px;
+  }
+  .mock-kv td.lbl {
+    background: #f2f4f8;
+    font-weight: 700;
+    width: 56%;
+  }
+  .mock-kv td.val { background: #fff; }
+  .mock-kv td.fixed { background: #e8e8e8; color: #666; }
+  .mock-btn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .mock-btn {
+    border: 1px solid #9aa4b2;
+    background: linear-gradient(180deg, #ffffff 0%, #e7ebf0 100%);
+    border-radius: 4px;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .mock-btn.primary {
+    color: #00529b;
+    font-weight: 700;
+    border-color: #6c96c7;
+    background: linear-gradient(180deg, #f3f8ff 0%, #dbe9fa 100%);
+    grid-row: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mock-btn.tall {
+    grid-row: span 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mock-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .mock-table th {
+    background: #2f5597;
+    color: #fff;
+    border: 1px solid #d9d9d9;
+    padding: 5px 4px;
+    text-align: center;
+  }
+  .mock-table td {
+    border: 1px solid #d9d9d9;
+    padding: 4px 5px;
+  }
+  .mock-table td.c { text-align: center; }
+  .mock-table td.gr { background: var(--gray-cell); color: #999; }
+  .mock-table tr.inactive td { color: #a0a0a0; font-style: italic; }
+
+  .callout-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #d9534f;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* コピー付きコードブロック・インラインコピー */
+  .code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f6f8fa;
+    border: 1px solid #dce3ec;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin: 6px 0;
+  }
+  .code-row code {
+    background: transparent;
+    padding: 0;
+    word-break: break-all;
+  }
+  .btn-copy {
+    border: 1px solid #b6c4d6;
+    background: #fff;
+    color: var(--navy);
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-copy:hover { background: var(--accent-soft); }
+  .btn-copy.copied {
+    background: var(--ok-bg);
+    border-color: var(--ok-bd);
+    color: var(--ok-tx);
+  }
+
+  /* 汎用テーブル */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  table.data-table th {
+    background: var(--navy);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid #c6d2e1;
+    white-space: nowrap;
+  }
+  table.data-table td {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.data-table tbody tr:nth-child(even) { background: #f9fbfe; }
+
+  /* フィルタバー */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+    padding: 10px 12px;
+    background: var(--accent-soft);
+    border-radius: 8px;
+  }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn {
+    border: 1px solid #adc2dc;
+    background: #fff;
+    color: var(--navy-dark);
+    border-radius: 16px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .search-box {
+    border: 1px solid #adc2dc;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 13px;
+    min-width: 210px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: #e9eff7;
+    color: var(--navy-dark);
+    font-weight: 700;
+  }
+
+  /* FAQ アコーディオン */
+  details.faq-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    background: #fcfdff;
+  }
+  details.faq-item summary {
+    font-weight: 700;
+    color: var(--navy-dark);
+    cursor: pointer;
+    list-style: none;
+  }
+  details.faq-item summary::before {
+    content: "Q. ";
+    color: var(--accent);
+  }
+  details.faq-item[open] summary { margin-bottom: 8px; }
+  .faq-ans {
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+    font-size: 13.5px;
+  }
+
+  /* レスポンシブ */
+  @media (max-width: 960px) {
+    .sidebar { position: static; width: 100%; }
+    .main-wrap { margin-left: 0; padding: 16px; }
+    .sheet-flow, .win-mock-grid, .step-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 印刷 / PDF出力最適化 */
+  @media print {
+    body { background: #fff; font-size: 11.5px; }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .sidebar, .btn-print, .filter-bar, .btn-copy { display: none !important; }
+    .main-wrap { margin-left: 0; padding: 0; }
+    .container { max-width: 100%; }
+    section.card {
+      box-shadow: none;
+      border-color: #ccc;
+      break-inside: avoid-page;
+      padding: 14px 16px;
+    }
+    h2, h3 { break-after: avoid; }
+    details.faq-item { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar" aria-label="目次">
+  <div class="sidebar-brand">
+    テストデータ自動生成ツール
+    <small>v1.1 操作マニュアル（新人向け）</small>
+  </div>
+  <ul class="nav-list">
+    <li><a href="#sec1">1. はじめに・初回起動設定</a></li>
+    <li><a href="#sec2">2. 5分で体験！最初のデータ作成</a></li>
+    <li><a href="#sec3">3. mainシート 画面マップ</a></li>
+    <li>
+      <a href="#sec4">4. よく使う実務レシピ集</a>
+      <ul class="nav-sub">
+        <li><a href="#recipe-seq">連番ID・伝票番号</a></li>
+        <li><a href="#recipe-formula">Excel数式とNULL伝播</a></li>
+        <li><a href="#recipe-dict">独自辞書の追加方法</a></li>
+        <li><a href="#recipe-edit">異常系データの手動調整</a></li>
+        <li><a href="#recipe-tdt">テンプレート保存・共有</a></li>
+      </ul>
+    </li>
+    <li><a href="#sec5">5. 全15データ型・オプション早見表</a></li>
+    <li><a href="#sec6">6. 困ったときの逆引きFAQ</a></li>
+  </ul>
+</nav>
+
+<main class="main-wrap">
+  <div class="container">
+
+    <header class="hero">
+      <div>
+        <h1>テストデータ自動生成ツール v1.1 操作マニュアル</h1>
+        <p>Excel上の設定だけでCSV・TXT・XLSXのテストデータを安全・高速に生成するための配布用ガイド</p>
+      </div>
+      <button type="button" class="btn-print" onclick="window.print()">印刷 / PDF保存</button>
+    </header>
+
+    <!-- 1. はじめに・初回起動設定 -->
+    <section id="sec1" class="card">
+      <h2><span class="sec-num">1</span>はじめに・初回起動時のマクロ有効化</h2>
+      <p>本ツールは、テスト工程（単体・結合・システムテスト）で必要なダミーデータを、Excelの設定表から自動生成するマクロ有効ブック（<code>.xlsm</code>）です。メールアドレスや電話番号は<strong>実在しない予約ドメイン・架空番号帯のみ</strong>を生成するため、誤送信リスクなく安全に使えます。</p>
+
+      <h3>シートの役割（4シート構成）</h3>
+      <div class="sheet-flow">
+        <div class="sheet-box">
+          <span class="tab">1. main</span>
+          <p><strong>設定・操作画面</strong><br>件数、出力形式、各列のデータ型を設定し、ボタンを実行します。</p>
+        </div>
+        <div class="sheet-box">
+          <span class="tab">2. type</span>
+          <p><strong>辞書マスタ</strong><br>氏名・住所の標準辞書に加え、独自リスト（商品コード等）を追加できます。</p>
+        </div>
+        <div class="sheet-box">
+          <span class="tab">3. data</span>
+          <p><strong>生成結果・確認画面</strong><br>生成されたデータをすべて文字列形式で表示します。出力前の微調整も可能です。</p>
+        </div>
+        <div class="sheet-box guide">
+          <span class="tab">4. 使い方</span>
+          <p><strong>ブック内早見表</strong><br>作業中にタブを切り替えてすぐ見られる全15型のクイックガイドです。</p>
+        </div>
+      </div>
+
+      <div class="alert alert-danger">
+        <span class="alert-title">【重要】初回起動時に赤いバー「セキュリティリスク：マクロの実行をブロックしました」が出た場合</span>
+        ダウンロードや共有フォルダからコピーした直後のファイルは、Windowsの保護機能によりマクロが自動ブロックされることがあります。赤いバーが出ている状態ではボタンが動きませんので、以下の手順で解除してください。
+      </div>
+
+      <div class="win-mock-grid">
+        <div class="win-mock">
+          <div class="win-mock-title">手順1：ファイルを閉じてプロパティからブロック解除</div>
+          <div class="win-mock-body">
+            <div class="excel-red-bar">セキュリティリスク：このファイルのソースが信頼できないため、Microsoft によりマクロの実行がブロックされました。</div>
+            <ol>
+              <li>一度 Excel を閉じます。</li>
+              <li><code>ExcelTestDataGenerator_v1.1.xlsm</code> を <strong>右クリック ＞ プロパティ</strong> を開きます。</li>
+              <li>下部「セキュリティ」欄のチェックをONにして「OK」を押します。</li>
+            </ol>
+            <div class="prop-check">&#9745; 許可する(K)</div>
+          </div>
+        </div>
+        <div class="win-mock">
+          <div class="win-mock-title">手順2：再度開いて「コンテンツの有効化」をクリック</div>
+          <div class="win-mock-body">
+            <div class="excel-yellow-bar">
+              <span>セキュリティの警告：マクロが無効にされました。</span>
+              <span class="excel-yellow-btn">コンテンツの有効化</span>
+            </div>
+            <ol style="margin-top:10px;">
+              <li>再度ブックを開くと、上部に黄色いバーが表示されます。</li>
+              <li><strong>「コンテンツの有効化」</strong> ボタンをクリックします（同じPCでは初回1回のみ）。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 5分で体験 -->
+    <section id="sec2" class="card">
+      <h2><span class="sec-num">2</span>5分で体験！はじめてのテストデータ作成</h2>
+      <p>まずは同梱のサンプルテンプレート（<code>samples/sample_order_test.tdt</code>）を使って、一連の流れを体験してみましょう。</p>
+
+      <div class="step-grid">
+        <div class="step-item">
+          <span class="step-badge">STEP 1</span>
+          <h4>サンプル定義を読み込む</h4>
+          <p><code>main</code> シート右上の <strong>[定義読込]</strong> ボタンを押し、<code>samples/sample_order_test.tdt</code> を選択します。上書き確認が出たら「はい」を押します。</p>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">STEP 2</span>
+          <h4>出力先を確認し [データ作成] を押す</h4>
+          <p>出力先フォルダ（<code>I4</code>）が空欄ならブックと同じフォルダに出力されます。<strong>[データ作成]</strong>（青い文字の大きいボタン）をクリックし、完了ダイアログを確認します。</p>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">STEP 3</span>
+          <h4>data シートで生成結果を確認</h4>
+          <p><code>data</code> シートを開くと、1,000件の受注テストデータ（<code>ORD-000001</code>～、受注日、商品コード、金額など）がすべて文字列形式で並んでいます。</p>
+        </div>
+        <div class="step-item">
+          <span class="step-badge">STEP 4</span>
+          <h4>[ファイル出力] でCSVを書き出す</h4>
+          <p><code>main</code> シートに戻り <strong>[ファイル出力]</strong> を押すと、<code>order_test_data_日時.csv</code> がUTF-8（BOMなし）で保存されます。</p>
+        </div>
+      </div>
+
+      <div class="alert alert-warn">
+        <span class="alert-title">OneDrive / SharePoint 同期フォルダ上でブックを開いている場合の注意</span>
+        <code>I4</code>（出力先フォルダ）が空欄のままだと保存先が Web URL になりエラーになる場合があります。その際は <strong>[参照...]</strong> ボタンからローカルフォルダ（例：<code>C:\work\test_out</code>）を指定してください。
+      </div>
+    </section>
+
+    <!-- 3. 画面マップ -->
+    <section id="sec3" class="card">
+      <h2><span class="sec-num">3</span>main シート 画面マップ</h2>
+      <p>画面は「上部の共通設定・ボタンエリア」と「下部の項目定義テーブル（最大200項目）」の2段構成です。</p>
+
+      <div class="excel-mockup">
+        <div class="mock-title">テストデータ自動生成ツール v1.1</div>
+        <div class="mock-top-grid">
+          <div>
+            <div class="mock-panel-title"><span class="callout-num">1</span>■ 生成・ファイル基本設定</div>
+            <table class="mock-kv">
+              <tr><td class="lbl">データ生成件数 (D3)</td><td class="val">100</td></tr>
+              <tr><td class="lbl">ファイル名 (D4)</td><td class="val">test_data</td></tr>
+              <tr><td class="lbl">タイムスタンプ付与 (D5)</td><td class="val">なし &#9662;</td></tr>
+              <tr><td class="lbl">拡張子 (D6)</td><td class="val">csv &#9662;</td></tr>
+              <tr><td class="lbl">ヘッダ行出力 (D7)</td><td class="val">あり &#9662;</td></tr>
+            </table>
+          </div>
+          <div>
+            <div class="mock-panel-title"><span class="callout-num">2</span>■ テキスト出力設定</div>
+            <table class="mock-kv">
+              <tr><td class="lbl">区切り文字 (G3 / H3)</td><td class="val">カンマ &#9662;</td></tr>
+              <tr><td class="lbl">文字コード (G4)</td><td class="val">UTF-8(BOMなし) &#9662;</td></tr>
+              <tr><td class="lbl">改行コード (G5)</td><td class="val">CRLF &#9662;</td></tr>
+              <tr><td class="lbl">囲み文字 (G6)</td><td class="fixed">一律付与(")</td></tr>
+            </table>
+          </div>
+          <div>
+            <div class="mock-panel-title"><span class="callout-num">3</span>■ 出力先・操作</div>
+            <table class="mock-kv">
+              <tr>
+                <td class="lbl" style="width:65%;">出力先フォルダ (I3)</td>
+                <td style="padding:2px;"><div class="mock-btn" style="padding:2px 4px;">参照... (J3)</div></td>
+              </tr>
+              <tr><td colspan="2" class="val" style="color:#666;">（I4:L4 結合欄：空欄＝ブックと同階層）</td></tr>
+            </table>
+            <div class="mock-btn-grid">
+              <div class="mock-btn primary"><span class="callout-num">4</span>データ作成</div>
+              <div class="mock-btn tall">ファイル出力</div>
+              <div class="mock-btn">定義保存</div>
+              <div class="mock-btn">定義読込</div>
+              <div class="mock-btn">定義クリア</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mock-panel-title"><span class="callout-num">5</span>■ 項目定義一覧（有効＝○ の項目が左から順に出力されます / No. 1～200）</div>
+        <table class="mock-table">
+          <thead>
+            <tr>
+              <th>No.</th><th>有効</th><th>項目名（ヘッダ）</th><th>データ型</th><th>桁数</th>
+              <th>書式</th><th>下限</th><th>上限</th><th>オプション</th>
+              <th>辞書名 / 固定値 / 数式</th><th>重複禁止</th><th>NULL率(%)</th><th>備考</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="c">1</td><td class="c">○</td><td>伝票番号</td><td>連番 &#9662;</td><td class="c">6</td>
+              <td class="gr"></td><td>1</td><td class="gr"></td><td>prefix=ORD-;step=1</td>
+              <td class="gr"></td><td class="gr"></td><td class="c">0</td><td>主キー</td>
+            </tr>
+            <tr>
+              <td class="c">2</td><td class="c">○</td><td>金額</td><td>Excel数式 &#9662;</td><td class="gr"></td>
+              <td class="gr"></td><td class="gr"></td><td class="gr"></td><td></td>
+              <td>={単価}*{数量}</td><td class="gr"></td><td class="c">0</td><td>NULL伝播</td>
+            </tr>
+            <tr class="inactive">
+              <td class="c">3</td><td class="c"></td><td>予備メモ</td><td>固定値 &#9662;</td><td class="gr"></td>
+              <td class="gr"></td><td class="gr"></td><td class="gr"></td><td class="gr"></td>
+              <td>DUMMY</td><td class="gr"></td><td class="c">0</td><td>有効空欄＝出力外</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><span class="callout-num">1</span><strong>生成・ファイル基本設定</strong>：生成件数（1～100,000）とファイル名・拡張子・ヘッダ有無を設定します。</li>
+        <li><span class="callout-num">2</span><strong>テキスト出力設定</strong>：CSV/TXT 出力時の区切り・文字コード・改行を設定します（拡張子 <code>xlsx</code> 時は自動グレーアウト、囲み文字は一律 <code>"</code> 付与）。</li>
+        <li><span class="callout-num">3</span><strong>出力先フォルダ（<code>I4:L4</code>）＆ <code>[参照...]</code>（<code>J3</code>）</strong>：空欄時はブックと同じフォルダに出力されます。</li>
+        <li><span class="callout-num">4</span><strong>操作ボタン</strong>：<code>[データ作成]</code> →（必要に応じ <code>data</code> シート確認・編集）→ <code>[ファイル出力]</code> の順に使います。<code>[定義クリア]</code> を押しても No.列（<code>1～200</code>）と上部設定は消えません。</li>
+        <li><span class="callout-num">5</span><strong>項目定義一覧の自動グレーアウト</strong>：データ型を選ぶと、入力不要な列は自動でグレー表示になります。また <code>有効(B列)</code> が空欄の行は薄いグレー斜体になり、生成対象から除外されます（定義を残したまま一時的にオフにしたいときに便利です）。</li>
+      </ul>
+    </section>
+
+    <!-- 4. 実務レシピ集 -->
+    <section id="sec4" class="card">
+      <h2><span class="sec-num">4</span>よく使う実務レシピ集</h2>
+
+      <h3 id="recipe-seq">レシピ1：ゼロ埋め連番ID・伝票番号を作る（<code>連番</code>）</h3>
+      <p><code>桁数(E)</code> に <code>6</code>、<code>下限(G)</code> に <code>1</code> を入れ、<code>オプション(I)</code> に以下を指定すると <code>ORD-000001</code>, <code>ORD-000002</code>... と連番が生成されます。</p>
+      <div class="code-row">
+        <code>prefix=ORD-;step=1</code>
+        <button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button>
+      </div>
+
+      <h3 id="recipe-formula">レシピ2：他項目を参照して計算する（<code>Excel数式</code> と NULL伝播）</h3>
+      <p>数式（<code>J列</code>）の中で <code>{項目名}</code> と書くと、実行時に <code>data</code> シートの該当セル番地（例：<code>C2</code>）へ自動変換して計算します。左にある列から右にある列を参照することも可能です。</p>
+      <div class="code-row">
+        <code>={単価}*{数量}</code>
+        <button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button>
+      </div>
+      <div class="code-row">
+        <code>=TEXT(DATEVALUE({受注日})+30,"YYYY/MM/DD")</code>
+        <button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr><th>モード（I列）</th><th>参照先（例：数量）が空欄の行の動作</th><th>使いどころ・推奨数式</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>通常（空欄 / <code>null_calc=false</code>）</strong></td>
+            <td>数式を実行せず、自動で <strong>空文字（NULL）</strong> を出力（NULL伝播）。</td>
+            <td>通常の四則演算（<code>={単価}*{数量}</code>）で <code>#VALUE!</code> を防ぎたいとき。</td>
+          </tr>
+          <tr>
+            <td><strong>強制計算（<code>null_calc=true</code>）</strong></td>
+            <td>参照先が空欄でも数式を実行する。</td>
+            <td>空欄時に代替値 <code>0</code> を入れたいとき：<br><code>=IF({数量}="",0,{単価}*{数量})</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="recipe-dict">レシピ3：独自の候補リスト（商品コード・区分など）を追加する（<code>type</code> シート）</h3>
+      <ol>
+        <li><code>type</code> シートを開き、<strong>A〜E列の右側（F列以降）の空いている列</strong>へ左詰めで入力します。</li>
+        <li><strong>1行目</strong>に辞書名（例：<code>商品コード</code>）、<strong>2行目</strong>に説明メモ、<strong>3行目以降</strong>に候補値を縦に並べます（102行目まで罫線が引かれていますが、103行目以降も自動読込されます）。</li>
+        <li><code>main</code> シートへ戻り、データ型に <code>辞書リスト</code> を選び、<code>J列</code> のドロップダウンから追加した辞書名を選択します。</li>
+      </ol>
+
+      <h3 id="recipe-edit">レシピ4：自動生成後に異常系データだけ手動修正する</h3>
+      <p><code>[ファイル出力]</code> ボタンは <code>main</code> の定義ではなく、<strong>いま <code>data</code> シートに表示されている内容</strong> をそのまま書き出します。そのため、<code>[データ作成]</code> 後に <code>data</code> シートの数行だけ文字数オーバーや不正日付へ手動で書き換えてから <code>[ファイル出力]</code> することで、正常系＋異常系の混在データを簡単に作成できます。</p>
+
+      <h3 id="recipe-tdt">レシピ5：定義を保存してチームで使い回す（<code>.tdt</code> テンプレート）</h3>
+      <p><strong>[定義保存]</strong> を押すと、<code>main</code> シートの全設定・項目定義（無効行含む）に加えて、<strong>参照中の辞書データも <code>.tdt</code> ファイル1本に同梱保存</strong>されます。別テーブル用の定義へ切り替える際は <strong>[定義読込]</strong> を押すだけです（読込時は現在の <code>main</code> と同梱辞書の <code>type</code> 列が上書きされるため確認画面が表示されます）。</p>
+    </section>
+
+    <!-- 5. 全15データ型一覧 -->
+    <section id="sec5" class="card">
+      <h2><span class="sec-num">5</span>全15データ型・オプション早見表</h2>
+      <p>オプション列（<code>I列</code>）は <code>key=value;key=value</code> のセミコロン区切りで指定します。存在しないキー名を書くと実行前チェックでエラーになります。</p>
+
+      <div class="filter-bar">
+        <div class="filter-pills" id="typeFilters">
+          <button type="button" class="pill-btn active" data-cat="all">すべて (15)</button>
+          <button type="button" class="pill-btn" data-cat="num">数値・真偽 (4)</button>
+          <button type="button" class="pill-btn" data-cat="dt">日時 (2)</button>
+          <button type="button" class="pill-btn" data-cat="str">文字・固定 (2)</button>
+          <button type="button" class="pill-btn" data-cat="pii">ダミー個人情報 (5)</button>
+          <button type="button" class="pill-btn" data-cat="adv">辞書・数式 (2)</button>
+        </div>
+        <input type="search" id="typeSearch" class="search-box" placeholder="型名・オプション名で検索...">
+      </div>
+
+      <table class="data-table" id="typesTable">
+        <thead>
+          <tr>
+            <th style="width:14%;">データ型</th>
+            <th style="width:18%;">使用列（太字＝必須）</th>
+            <th style="width:28%;">オプション (I列 / 既定値)</th>
+            <th style="width:24%;">入力例（コピー可）</th>
+            <th style="width:16%;">出力例・備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-cat="num">
+            <td><strong>1. 連番</strong></td>
+            <td>桁数(E), 書式(F), 下限(G:既定1), I</td>
+            <td><code>step</code>=1（増分整数）<br><code>prefix</code>=""（接頭辞）<br><code>suffix</code>=""（接尾辞）</td>
+            <td><div class="code-row"><code>prefix=ORD-;step=1</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>ORD-000001</code><br><span class="badge">重複K無効</span></td>
+          </tr>
+          <tr data-cat="num">
+            <td><strong>2. 整数</strong></td>
+            <td><strong>下限(G)</strong>, <strong>上限(H)</strong>, F, K</td>
+            <td>(なし)</td>
+            <td>G=<code>100</code>, H=<code>9999</code>, F=<code>0000</code></td>
+            <td><code>0452</code><br><span class="badge">重複K対応</span></td>
+          </tr>
+          <tr data-cat="num">
+            <td><strong>3. 小数</strong></td>
+            <td><strong>下限(G)</strong>, <strong>上限(H)</strong>, F, I, K</td>
+            <td><code>scale</code>=2（小数点以下桁数 0～10）</td>
+            <td><div class="code-row"><code>scale=3</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>0.425</code><br><span class="badge">重複K対応</span></td>
+          </tr>
+          <tr data-cat="num">
+            <td><strong>4. 真偽値</strong></td>
+            <td>I(任意)</td>
+            <td><code>true</code>=TRUE<br><code>false</code>=FALSE</td>
+            <td><div class="code-row"><code>true=1;false=0</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>1</code> または <code>0</code>（50%確率）</td>
+          </tr>
+          <tr data-cat="dt">
+            <td><strong>5. 日付</strong></td>
+            <td><strong>下限(G)</strong>, <strong>上限(H)</strong>, F</td>
+            <td>(なし) ※既定書式 <code>YYYY/MM/DD</code></td>
+            <td>G=<code>2026/01/01</code>, H=<code>2026/12/31</code>, F=<code>YYYYMMDD</code></td>
+            <td><code>20260815</code><br>G/Hは <code>YYYY/MM/DD</code> 必須</td>
+          </tr>
+          <tr data-cat="dt">
+            <td><strong>6. 時刻</strong></td>
+            <td><strong>下限(G)</strong>, <strong>上限(H)</strong>, F</td>
+            <td>(なし) ※既定書式 <code>HH:MM:SS</code></td>
+            <td>G=<code>09:00:00</code>, H=<code>18:00:00</code>, F=<code>HHMMSS</code></td>
+            <td><code>142305</code><br>G/Hは <code>HH:MM[:SS]</code></td>
+          </tr>
+          <tr data-cat="str">
+            <td><strong>7. ランダム文字列</strong></td>
+            <td><strong>桁数(E)</strong> または <strong>G+H</strong>, I, K</td>
+            <td><code>chars</code>=upper+lower+num<br>（他 <code>hira</code>, <code>hkana</code>）</td>
+            <td><div class="code-row"><code>chars=upper+num</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>A7K9P2M1</code><br><span class="badge">重複K対応</span></td>
+          </tr>
+          <tr data-cat="str">
+            <td><strong>8. 固定値</strong></td>
+            <td><strong>J列(固定値)</strong></td>
+            <td>(なし)</td>
+            <td>J=<code>TEST_V1</code></td>
+            <td><code>TEST_V1</code></td>
+          </tr>
+          <tr data-cat="pii">
+            <td><strong>9. 氏名</strong></td>
+            <td>I(任意)</td>
+            <td><code>sep</code>=full（<code>full</code>全角 / <code>half</code>半角 / <code>none</code>なし）</td>
+            <td><div class="code-row"><code>sep=half</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>佐藤 結衣</code><br>辞書 <code>姓</code>+<code>名</code></td>
+          </tr>
+          <tr data-cat="pii">
+            <td><strong>10. 住所</strong></td>
+            <td>I(任意)</td>
+            <td><code>street</code>=true（<code>true</code> / <code>false</code>）</td>
+            <td><div class="code-row"><code>street=true</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>東京都港区赤坂1-2-3</code></td>
+          </tr>
+          <tr data-cat="pii">
+            <td><strong>11. 郵便番号</strong></td>
+            <td>I(任意)</td>
+            <td><code>hyphen</code>=true（<code>true</code> / <code>false</code>）</td>
+            <td><div class="code-row"><code>hyphen=false</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>2610004</code></td>
+          </tr>
+          <tr data-cat="pii">
+            <td><strong>12. メールアドレス</strong></td>
+            <td>I(任意), K</td>
+            <td><code>prefix</code>=user<br><code>domain</code>=example.com</td>
+            <td><div class="code-row"><code>prefix=qa;domain=example.jp</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>qa_a8f2k9p1@example.jp</code><br><span class="badge">重複K対応</span></td>
+          </tr>
+          <tr data-cat="pii">
+            <td><strong>13. 電話番号</strong></td>
+            <td>I(任意), K</td>
+            <td><code>type</code>=mobile（<code>mobile</code> / <code>fixed</code>）<br><code>hyphen</code>=true</td>
+            <td><div class="code-row"><code>type=fixed;hyphen=true</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td><code>03-0000-4821</code><br><span class="badge">重複K対応</span></td>
+          </tr>
+          <tr data-cat="adv">
+            <td><strong>14. 辞書リスト</strong></td>
+            <td><strong>J列(辞書名)</strong>, K</td>
+            <td>(なし)</td>
+            <td>J=<code>建物名</code>（ドロップダウン選択）</td>
+            <td><code>メゾンサンプル</code><br><span class="badge">重複K対応</span></td>
+          </tr>
+          <tr data-cat="adv">
+            <td><strong>15. Excel数式</strong></td>
+            <td><strong>J列({項目名}数式)</strong>, I</td>
+            <td><code>null_calc</code>=false（<code>true</code> / <code>false</code>）</td>
+            <td><div class="code-row"><code>={単価}*{数量}</code><button type="button" class="btn-copy" onclick="copyCode(this)">コピー</button></div></td>
+            <td>NULL時は空文字（<code>true</code>で強制計算）</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 6. 逆引きFAQ -->
+    <section id="sec6" class="card">
+      <h2><span class="sec-num">6</span>困ったときの逆引きFAQ</h2>
+
+      <details class="faq-item">
+        <summary>ボタンを押しても反応しない／「このファイルのソースが信頼できないため…」と出る</summary>
+        <div class="faq-ans">
+          Excelを閉じた状態で <code>.xlsm</code> ファイルを右クリック ＞「プロパティ」＞「許可する」にチェックを入れてOKし、再度開いて黄色いバーの「コンテンツの有効化」を押してください（セクション1参照）。
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>「出力先がWeb URL (https://...) になっています」というエラーが出る</summary>
+        <div class="faq-ans">
+          ブックを OneDrive や SharePoint の同期フォルダ上に保存して開いている場合、Excelの仕様で空欄時の保存先が <code>https://...</code> になります。<code>main</code> シート上部の <strong>[参照...]</strong> ボタン（<code>J3</code>）から、PC内のローカルフォルダを指定してください。
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>「重複しない値を生成できませんでした」で生成が中断される</summary>
+        <div class="faq-ans">
+          <code>重複禁止＝○</code> を付けた列で、取りうる値の種類より生成件数が多い・近い場合に発生します（例：桁数2の数字で100件、電話番号10,000件など）。範囲や文字数を広げるか、不要な <code>○</code> を外してください。なお、<code>NULL率(%)</code> を設定した場合、空欄（NULL）は重複チェックから除外されます。
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>出力したCSVをExcelで直接ダブルクリックして開くと「0001」が「1」になったり文字化けする</summary>
+        <div class="faq-ans">
+          本ツールが出力するCSV自体は正しく先頭ゼロ・UTF-8（BOMなし）で保存されていますが、ExcelでCSVを直接ダブルクリックするとExcel側の自動変換が働きます。中身を確認する際は <strong>メモ帳・VS Code などのテキストエディタ</strong> で開くか、Excelの「データ ＞ テキストまたはCSVから（文字コード 65001: UTF-8）」から取り込んでください。Excelでそのまま開いて確認したい場合は拡張子を <code>xlsx</code> または文字コードを <code>UTF-8(BOMあり)</code> / <code>Shift-JIS</code> にすると便利です。
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>「Excel数式の評価中に ○ セルで数式エラー (#VALUE! 等) が発生しました」と出た</summary>
+        <div class="faq-ans">
+          <code>null_calc=true</code> 指定時に参照先の空文字を数値計算した場合や、ゼロ除算（<code>/0</code>）が起きた場合に表示されます。<code>data</code> シートの該当列を確認し、<code>=IF({数量}="",0,{単価}*{数量})</code> のように空欄分岐を入れてください。
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>10,001件以上＋Excel数式ありで「確認ダイアログ」が表示される</summary>
+        <div class="faq-ans">
+          <code>Excel数式</code> 列はシート上の再計算を伴うため、1万件を超えると数十秒かかる場合があります。処理前の安全確認ダイアログですので、問題なければ「はい」で続行してください。
+        </div>
+      </details>
+    </section>
+
+  </div>
+</main>
+
+<script>
+(function() {
+  // コピーボタン処理（file:// 直開きでも動くフォールバック付き）
+  window.copyCode = function(btn) {
+    var row = btn.closest(".code-row");
+    if (!row) return;
+    var codeEl = row.querySelector("code");
+    var text = codeEl ? codeEl.textContent : "";
+    if (!text) return;
+
+    function markCopied() {
+      var orig = btn.textContent;
+      btn.textContent = "コピー済";
+      btn.classList.add("copied");
+      setTimeout(function() {
+        btn.textContent = orig;
+        btn.classList.remove("copied");
+      }, 1400);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied, function() {
+        fallbackCopy(text, markCopied);
+      });
+    } else {
+      fallbackCopy(text, markCopied);
+    }
+  };
+
+  function fallbackCopy(text, onDone) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      onDone();
+    } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // 15データ型フィルタ & 検索
+  var activeCat = "all";
+  var searchInput = document.getElementById("typeSearch");
+  var pillBtns = document.querySelectorAll("#typeFilters .pill-btn");
+  var rows = document.querySelectorAll("#typesTable tbody tr");
+
+  function applyFilter() {
+    var q = (searchInput.value || "").trim().toLowerCase();
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      var cat = tr.getAttribute("data-cat");
+      var catOk = (activeCat === "all" || cat === activeCat);
+      var txtOk = (!q || tr.textContent.toLowerCase().indexOf(q) !== -1);
+      tr.style.display = (catOk && txtOk) ? "" : "none";
+    }
+  }
+
+  for (var i = 0; i < pillBtns.length; i++) {
+    pillBtns[i].addEventListener("click", function() {
+      for (var j = 0; j < pillBtns.length; j++) {
+        pillBtns[j].classList.remove("active");
+      }
+      this.classList.add("active");
+      activeCat = this.getAttribute("data-cat");
+      applyFilter();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", applyFilter);
+  }
+})();
+</script>
+</body>
+</html>
